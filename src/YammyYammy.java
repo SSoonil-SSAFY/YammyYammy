@@ -4,6 +4,9 @@ import java.util.Scanner;
 import community.Board;
 import community.BoardManager;
 import community.BoardManagerImpl;
+import user.IUserManager;
+import user.User;
+import user.UserManagerImpl;
 
 public class YammyYammy {
 
@@ -14,6 +17,7 @@ public class YammyYammy {
 
 		Scanner sc = new Scanner(System.in);
 		BoardManager bm = BoardManagerImpl.getManager();
+		IUserManager um = UserManagerImpl.getManager();
 
 		boolean isCon = true;
 
@@ -68,20 +72,25 @@ public class YammyYammy {
 					}
 
 					case 3: {
-						System.out.print("제목을 입력하세요 : ");
-						String boardTitle = sc.nextLine();
-
-						System.out.print("내용을 입력하세요 : ");
-						String boardContent = sc.nextLine();
-
-						Board board = new Board(boardTitle, boardContent, loginId);
-
-						bm.add(board);
-
-						System.out.println();
-						System.out.println("게시글이 등록되었습니다.");
-
+						if (loginId != null) {
+							System.out.print("제목을 입력하세요 : ");
+							String boardTitle = sc.nextLine();
+	
+							System.out.print("내용을 입력하세요 : ");
+							String boardContent = sc.nextLine();
+	
+							Board board = new Board(boardTitle, boardContent, loginId);
+	
+							bm.add(board);
+	
+							System.out.println();
+							System.out.println("게시글이 등록되었습니다.");
+	
+						} else {
+							System.out.println("로그인을 해주세요.");
+						}
 						pause(sc);
+
 						break;
 					}
 					}
@@ -101,10 +110,11 @@ public class YammyYammy {
 					System.out.print("비밀번호 : ");
 					int password = Integer.parseInt(sc.nextLine());
 
-					loginId = userId;
-
-					System.out.println();
-					System.out.println(userId + "님이 로그인하셨습니다.");
+					if (um.loginUser(userId, password)) {
+						loginId = userId;
+						System.out.println();
+						System.out.println(userId + "님이 로그인하셨습니다.");
+					}
 
 					pause(sc);
 
@@ -123,22 +133,51 @@ public class YammyYammy {
 
 			case 3: {
 				clearConsole();
-
-				System.out.println("YAMMY YAMMY 회원가입");
-				System.out.println();
-
-				System.out.print("아이디 : ");
-				String userId = sc.nextLine();
-
-				System.out.print("비밀번호 : ");
-				int password = Integer.parseInt(sc.nextLine());
-
-				System.out.print("이름 : ");
-				String userName = sc.nextLine();
-
-				System.out.println();
-				System.out.println("회원가입 정보가 입력되었습니다.");
-
+				if (loginId == null) {
+					System.out.println("YAMMY YAMMY 회원가입");
+					System.out.println();
+	
+					System.out.print("아이디 : ");
+					String userId = sc.nextLine();
+	
+					System.out.print("비밀번호 : ");
+					int password = Integer.parseInt(sc.nextLine());
+	
+					System.out.print("이름 : ");
+					String userName = sc.nextLine();
+					
+					System.out.print("키 : ");
+					int height = Integer.parseInt(sc.nextLine());
+					
+					System.out.print("무게 : ");
+					int weight = Integer.parseInt(sc.nextLine());
+					
+					System.out.print("지병(,로 구분) : ");
+					String[] disease = sc.nextLine().split(",");
+					
+					User user = new User(userName, userId, password, height, weight, disease);
+					um.add(user);
+	
+					System.out.println();
+					System.out.println("회원가입 정보가 입력되었습니다.");
+				}
+				else {
+					System.out.println("YAMMY YAMMY 내 정보");
+					System.out.println();
+					System.out.println(um.searchUser(loginId));
+					
+					System.out.println("탈퇴하시겠습니까? (Y/N)");
+					if(sc.nextLine().equals("Y")) {
+						System.out.println("탈퇴할 아이디를 입력하세요 : ");
+						String quitId = sc.nextLine();
+						System.out.println("비밀번호를 입력하세요 : ");
+						int quitPwd = Integer.parseInt(sc.nextLine());
+						if (um.deleteUser(quitId, quitPwd, loginId)) {
+							loginId = null;
+						}
+						
+					}
+				}
 				pause(sc);
 				break;
 			}
@@ -193,6 +232,7 @@ public class YammyYammy {
 			System.out.println("              [ 3 ] 회원가입");
 		} else {
 			System.out.println("              [ 2 ] 로그아웃");
+			System.out.println("              [ 3 ] 내 정보");
 		}
 
 		System.out.println("              [ 0 ] 종료");

@@ -13,6 +13,17 @@ public class User {
 	public User() {
 		
 	}
+	
+	public User(String name, String id, int password, int height, int weight, String[] disease) {
+		super();
+		this.name = name;
+		Id = id;
+		this.password = password;
+		this.height = height;
+		this.weight = weight;
+		this.disease = disease;
+	}
+
 	public String getName() {
 		return name;
 	}

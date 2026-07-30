@@ -97,12 +97,12 @@ public class UserManagerImpl implements IUserManager {
 	// 2. 메인메서드 안에 유저아이디 저장
 	// 3. static에 유저아이디
 	@Override
-	public String searchUser(String loginid) {
+	public String searchUser(String loginId) {
 		// TODO Auto-generated method stub
 		// loginid ==null이 아닌지
-		if (LoginId != null) {
+		if (loginId != null) {
 			for (User user : userList) {
-				if (user.getId().equals(LoginId)) {
+				if (user.getId().equals(loginId)) {
 					System.out.println(user.getName() + "님의 정보입니다.");
 
 					return user.toString();
@@ -118,8 +118,9 @@ public class UserManagerImpl implements IUserManager {
 	public boolean loginUser(String Id, int password) {
 		// TODO Auto-generated method stub
 		// Id가 존재하는지
+
 		for (User user : userList) {
-			if (user.getId() == Id && user.getPassword() == password) {
+			if (user.getId().equals(Id) && user.getPassword() == password) {
 				// Id로 찾은 user의 비밀번호가 입력받은 비밀번호랑 일치한지
 				return true;
 			} else {
